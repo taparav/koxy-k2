@@ -42,7 +42,7 @@ function chromeUI(){
  $('#hint').innerHTML=icon('mouse')+tr('Drag to rotate  ·  Scroll to zoom','Вращайте мышью · Колесо для масштаба')
  const link=(url,title)=>`<a href="https://rh3d.xyz/${url}" target="_blank" rel="noopener">${title}</a>`
  const original=link('v-ion','V-ION'),printer=link('virtu','VIRTU E3')
- $('#credits').innerHTML=`<span>${tr(`KOXY K2 is a rework of the ${original} toolhead by RH3D, creator of the ${printer} printer.`,`KOXY K2 — переработанная версия головы ${original} от RH3D, создателя принтера ${printer}.`)}</span><a href="https://github.com/taparav/koxy-k2" target="_blank" rel="noopener">GitHub ↗</a>`
+ $('#credits').innerHTML=`<span>${tr(`Yakob Rempel developed KOXY K2 based on the ${original} toolhead designed by RH3D for the ${printer} printer.`,`Якоб Ремпель разработал KOXY K2 на основе головы ${original}, которую RH3D создал для принтера ${printer}.`)}</span><a href="https://github.com/taparav/koxy-k2" target="_blank" rel="noopener">GitHub ↗</a>`
  $('footer').innerHTML=[['weight',tr('Est. weight','Оценка массы'),nf(sum())+' '+g(),4],['rail',tr('Carriage','Каретка'),'MGN9H',4],['nozzle',tr('Hotend','Хотэнд'),'K2 Unicorn',5],['fan',tr('Cooling','Обдув'),'5015 + 2510',2]].map(([k,n,v,i])=>`<a class="stat" href="#${k==="nozzle"?"hotend":k==="fan"?"airflow":tabs[i]}">${icon(k)}<div><small>${n}</small><b>${v}</b></div></a>`).join('')
 }
 function showPick(){

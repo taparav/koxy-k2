@@ -110,6 +110,8 @@ function separation(m){
    if(id<=80)return new V(0,-14,0)
    return new V(0,0,id<=95?-15:15)
  }
+ // Keep the assembled drive together when separating it from the motor and plate.
+ if(page===1&&step===6&&extruderAssembly.includes(id))return new V(...delta(1,m.ref.c))
  if(page===1&&step===11){
   if(id===41)return new V()
   return new V(0,[29,38,39].includes(id)?-6:[33,35,36].includes(id)?-26:[31,32,34].includes(id)?-18:-12,0)

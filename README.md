@@ -8,7 +8,7 @@ The guide and print files cover **MGN9H with a 5015 blower** and the K2 Unicorn 
 
 ## Design credit
 
-KOXY K2 is a rework of the [V-ION toolhead](https://rh3d.xyz/v-ion) by **RH3D**, creator of the [VIRTU E3 printer](https://rh3d.xyz/virtu). This version adapts the design for MGN9H, standard belt routing and the K2 hotend.
+**Yakob Rempel** developed KOXY K2 as a rework of the [V-ION toolhead](https://rh3d.xyz/v-ion) by **RH3D**, creator of the [VIRTU E3 printer](https://rh3d.xyz/virtu). This version adapts the design for MGN9H, standard belt routing and the K2 hotend.
 
 The ZIP contains only STL files. The interactive viewer uses a separate triangulated assembly in `assembly.bin`.
 
