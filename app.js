@@ -6,7 +6,7 @@ reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',full:'M4 9V4h5M15 4h5v5M4 15v5h5M15 20h5v-5'
 box:'M12 2 2.8 7v10L12 22l9.2-5V7L12 2M3 7l9 5 9-5M12 12v10',
 layers:'M2 7 12 2l10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',xray:'M4 9V4h5M15 4h5v5M4 15v5h5M15 20h5v-5M2 12h20M9 9h6v6H9z',
 mouse:'M5 9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0zM12 6v4',globe:'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M2 12h20M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20',
-swap:'M4 8h16l-4-4M20 16H4l4 4',weight:'M9 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M6 10h12l3 11H3z',
+weight:'M9 7a3 3 0 1 1 6 0a3 3 0 0 1-6 0M6 10h12l3 11H3z',
 rail:'M3 5h18v4l-3 2v2l3 2v4H3v-4l3-2v-2L3 9zM9 9h6v6H9z',
 nozzle:'M7 2h10v7H7zM5 9h14v6H5zM8 15l3 5h2l3-5M7 5h10M12 20v2',
 fan:'M14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0M10 11C1 6 12 0 14 3s-3 4-1 7M13 10c5-9 11 2 8 4s-4-3-7-1M14 13c9 5-2 11-4 8s3-4 1-7M11 14c-5 9-11-2-8-4s4 3 7 1',
@@ -28,7 +28,7 @@ function button(id,s,title){return `<button id="${id}" aria-label="${title}" tit
 function stop(){flying=0;let play=$('.play');if(play)play.innerHTML=icon('play')+tr('Flythrough','Облёт')}
 function chromeUI(){
  document.documentElement.lang=tr('en','ru')
- $('nav').innerHTML=[0,5,1,2,3,4].map(i=>`<a class="${i===page?'active':''}" href="#${tabs[i]}">${tr(['Overview','Assembly','Parts list','Printing','Specs','Design'],['Обзор','Сборка','Детали','Печать','Параметры','Устройство'])[i]}</a>`).join('')
+ $('nav').innerHTML=[0,5,1,2,3,4].map(i=>`<a class="${i===page?'active':''}" href="#${tabs[i]}">${icon(["box","book","layers","nozzle","weight","rail"][i])}${tr(['Overview','Assembly','Parts list','Printing','Specs','Design'],['Обзор','Сборка','Детали','Печать','Параметры','Устройство'])[i]}</a>`).join('')
  $('#right').innerHTML=`<button id="lang" title="${tr('Переключить на русский','Switch to English')}">${icon('globe')}${tr('EN','RU')}</button><a download href="KOXY-K2-MGN9H-03.zip" class="download">${icon('download')}${tr('Download STL','Скачать STL')}</a>`
  $('#lang').onclick=()=>{ru=!ru;save('lang',ru);route()}
  $('#tools').innerHTML=button('expand',document.body.classList.contains('full')?'close':'full',tr('Toggle fullscreen','Во весь экран'))+button('plus','plus',tr('Zoom in','Приблизить'))+button('minus','minus',tr('Zoom out','Отдалить'))+button('reset','reset',tr('Reset view','Сбросить вид'))
@@ -40,6 +40,9 @@ function chromeUI(){
  document.querySelectorAll('[data-mode]').forEach((b,i)=>b.onclick=()=>{stop();if(solo)pose(home);clearPick();if(page===5&&topic===4)pose(i===1?fit(focusIDs,.8,-.27):home);if(page===5&&topic===0&&i===1)pose(home);setMode(i)})
  setMode(mode)
  $('#hint').innerHTML=icon('mouse')+tr('Drag to rotate  ·  Scroll to zoom','Вращайте мышью · Колесо для масштаба')
+ const link=(url,title)=>`<a href="https://rh3d.xyz/${url}" target="_blank" rel="noopener">${title}</a>`
+ const original=link('v-ion','V-ION'),printer=link('virtu','VIRTU E3')
+ $('#credits').innerHTML=`<span>${tr(`KOXY K2 is a rework of the ${original} toolhead by RH3D, creator of the ${printer} printer.`,`KOXY K2 — переработанная версия головы ${original} от RH3D, создателя принтера ${printer}.`)}</span><a href="https://github.com/taparav/koxy-k2" target="_blank" rel="noopener">GitHub ↗</a>`
  $('footer').innerHTML=[['weight',tr('Est. weight','Оценка массы'),nf(sum())+' '+g(),4],['rail',tr('Carriage','Каретка'),'MGN9H',4],['nozzle',tr('Hotend','Хотэнд'),'K2 Unicorn',5],['fan',tr('Cooling','Обдув'),'5015 + 2510',2]].map(([k,n,v,i])=>`<a class="stat" href="#${k==="nozzle"?"hotend":k==="fan"?"airflow":tabs[i]}">${icon(k)}<div><small>${n}</small><b>${v}</b></div></a>`).join('')
 }
 function showPick(){
@@ -49,16 +52,43 @@ function showPick(){
  $('#iso').onclick=()=>{solo=!solo;setMode(0);pose(solo?fit([selected],.72,.3):home);showPick()}
  $('#unpick').onclick=()=>{if(solo)pose(home);clearPick()}
 }
+let currentFinish=read('finish','slate')
+const finishes=[
+ ['slate','#46637c','Slate blue','Сланцевый синий'],
+ ['green','#486654','Forest green','Лесной зелёный'],
+ ['orange','#bb6236','Burnt orange','Терракотовый'],
+ ['red','#933b46','Burgundy','Бордовый'],
+ ['purple','#71608d','Violet','Фиолетовый'],
+ ['grey','#959b9e','Titanium grey','Титановый серый']
+]
+function setFinish(key){
+ const choice=finishes.find(f=>f[0]===key)||finishes[0]
+ currentFinish=choice[0]
+ accentColor=choice[1]
+ if(!$('#finishName'))return
+ $('#finishName').textContent=tr(choice[2],choice[3])
+ document.querySelectorAll('[data-finish]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.finish===choice[0]))
+ meshes.forEach(paint)
+ needs=true
+}
+setFinish(currentFinish)
 function overview(){
- $('#info').innerHTML=`<div class="eyebrow">${tr('CoreXY toolhead','Печатающая голова CoreXY')}</div>
+ const label=tr('Accent color','Акцентный цвет')
+ $('#info').innerHTML=`<div class="eyebrow">${tr('CoreXY toolhead','Голова для CoreXY')} · Rev. 03</div>
  <h1>KOXY <em>K2</em></h1>
- <div class="row tags"><span class="tag">MGN9H</span><span class="tag">Direct Drive</span><span class="tag">Rev. 03</span></div>
- <p class="lead">${tr('The extruder feeds filament straight into the K2 hotend. An 8 mm plate carries the drive and belt clamps, keeping the motor close to the MGN9H carriage.','Встроенный экструдер подаёт пруток прямо в хотэнд K2. Привод и клипсы ремней закреплены на плите толщиной 8 мм, а мотор расположен у самой каретки MGN9H.')}</p>
+ <p class="lead">${tr('A compact direct-drive toolhead for Voron and other CoreXY printers with a front-mounted X rail and standard belt routing.','Компактная голова с прямой подачей для Voron и других CoreXY с рельсом спереди балки X и стандартной трассировкой ремней.')}</p>
+ <p class="benefit">${tr('The integrated extruder puts the motor close to the rail. An 8 mm base plate stiffens the assembly without a separate motor mount.','Встроенный экструдер позволил опустить мотор к рельсу. Плита толщиной 8 мм придаёт жёсткость всей сборке без отдельного кронштейна мотора.')}</p>
+ <div class="build">
+ <dl><div><dt>${tr('STL files','Файлы STL')}</dt><dd>MGN9H · ${tr('5015 blower','турбина 5015')}</dd></div>
+ <div><dt>${tr('Coming later','Добавим позже')}</dt><dd>MGN12H · CPAP</dd></div></dl>
+ <div class="finishes" role="group" aria-label="${label}">
+ <div class="finishTitle">${label}<span aria-live="polite">${tr('Black','Чёрный')} / <strong id="finishName"></strong></span></div>
+ <div class="samples">${finishes.map(([key,color,en,r])=>`<button data-finish="${key}" style="--chip:${color}" aria-label="${tr(en,r)}" title="${tr(en,r)}"></button>`).join('')}</div></div>
  <div id="actions"><a class="primary" href="#assembly">${icon('book')}${step?tr('Continue assembly','Продолжить'):tr('Start assembly','К сборке')}</a><button class="play"></button></div>
- <button class="swatch" title="${tr('Swap printed colors','Поменять цвета местами')}"></button>`
- const sw=$('.swatch')
- const colors=()=>{sw.classList.toggle('flip',swap);sw.innerHTML=`<div><i></i><i></i></div><span><small>${tr('Printed parts','Печатные детали')}</small>${(swap?[tr('Slate blue','Сланцевый'),tr('Black','Чёрный')]:[tr('Black','Чёрный'),tr('Slate blue','Сланцевый')]).join(' / ')}</span>${icon('swap')}`}
- sw.onclick=()=>{swap=!swap;meshes.forEach(paint);needs=true;colors()};colors();stop()
+ </div>`
+ document.querySelectorAll('[data-finish]').forEach(b=>b.onclick=()=>{setFinish(b.dataset.finish);save('finish',b.dataset.finish)})
+ setFinish(currentFinish)
+ stop()
  $('.play').onclick=()=>{if(flying){stop();return}inspect(null);cam=base.slice();flying=performance.now();$('.play').innerHTML=icon('pause')+tr('Pause','Пауза')}
 }
 function beltDiagram(){
@@ -104,9 +134,9 @@ function printing(){
  <a class="primary" download href="KOXY-K2-MGN9H-03.zip">${icon('download')}${tr('Download 9 STL files','Скачать 9 STL')} · ZIP</a>
  <h3>${tr('Black · PC-CF','Чёрный · PC-CF')}</h3><a class="link" href="https://www.prusa3d.com/product/prusament-pc-blend-carbon-fiber-filament/" target="_blank" rel="noopener">Prusament PC Blend Carbon Fiber</a>
  <p>${tr('Matte black for the plate, rear tube, body and probe mount. Use a wear-resistant nozzle approved for the filament.','Матовый чёрный для плиты, задней трубы, корпуса и держателя щупа. Используйте рекомендованное для композита износостойкое сопло.')}</p>
- <h3>${tr('Slate blue · ABS-CF','Сланцевый синий · ABS-CF')}</h3>
+ <h3>${tr('Accent material · ABS-CF example','Пример акцентного пластика · ABS-CF')}</h3>
  <a class="link" href="https://www.3djake.com/3djake/abs-cf-dark-blue-1" target="_blank" rel="noopener">3DJAKE ABS CF Dark Blue</a>
- <p>${tr('The tension arm, belt clamps, blower mount and lower duct are shown in blue. Check the temperature rating of the duct material against your operating conditions. Use PC-CF near the heater if needed. Printed color varies with surface finish.','Синим выделены рычаг, клипсы ремней, кронштейн турбины и нижний воздуховод. Сверьте теплостойкость пластика с температурой в зоне нагревателя. При необходимости напечатайте нижний канал из PC-CF. Оттенок зависит от фактуры поверхности.')}</p>
+ <p>${tr('The preview applies your accent to the tension arm, belt clamps, blower mount and lower duct. Check the temperature rating of the duct material against your operating conditions. Use PC-CF near the heater if needed. Printed color varies with surface finish.','Акцентным цветом выделены рычаг, клипсы ремней, кронштейн турбины и нижний воздуховод. Сверьте теплостойкость пластика с температурой в зоне нагревателя. При необходимости напечатайте нижний канал из PC-CF. Оттенок зависит от фактуры поверхности.')}</p>
  <div class="note">${tr('STL units are millimeters. Parts retain assembly orientation. Orient each for printing, preview the channels and test insert fit on a sample. Follow the spool maker’s drying, ventilation and printing guidance.','STL в миллиметрах. Ориентация как в сборке. Поверните детали для печати, проверьте каналы в слайсере и испытайте посадку вставки на образце. Сушку, вентиляцию и режим печати выбирайте по инструкции производителя.')}</div>
  ${list[0].slice(2).map(r=>`<div class="line"><button data-print="${r[3][0]}">${txt(r)}</button><strong>${nf(sum(r[3]),2)} ${g()}</strong></div>`).join('')}<p>${tr('Masses use the density in Specs.','Расчёт по плотности из раздела параметров.')}</p>`
  document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>{inspect([+b.dataset.print]);home=aim.slice()})
@@ -141,7 +171,7 @@ ${flowTable()}
  <a class="plain inlineAction" href="#design">${icon('layers')}${tr('Explore the toolhead design','Устройство головы')}</a>
  <h3>${tr('Configuration','Конфигурация')}</h3><p>MGN9H · K2 Unicorn · Mellow DDG · NEMA 14 · 5015 + 2510 · PCB Klicky</p>
  <p>${tr('CAD envelope with belt ends','Габариты CAD с ремнями')} · 114.1 × 94.3 × 132.2 mm</p>
- <p>${tr('Planned variants include MGN12, alternate hotends and CPAP cooling. This guide and the STL archive cover MGN9H only.','В планах MGN12, другие хотэнды и обдув CPAP. Инструкция и STL относятся только к MGN9H.')}</p>`
+ <p>${tr('This guide and the STL files cover the MGN9H carriage and 5015 blower. MGN12H and CPAP files will follow. For Voron and other front-rail machines, check the carriage bolt pattern, belt height and end-of-travel clearance before printing.','Инструкция и STL относятся к MGN9H с турбиной 5015. Файлы для MGN12H и CPAP добавим позже. Для Voron и других принтеров с рельсом спереди перед печатью проверьте отверстия каретки, высоту ремней и зазоры в крайних положениях.')}</p>`
  balance()
  document.querySelectorAll('.values input').forEach((el,i)=>{el.oninput=()=>{if(!el.value||!el.validity.valid)return;if(i)weights[i-1]=+el.value;else density=+el.value;save('weights',weights);save('density',density);balance()};el.onchange=()=>el.value=i?weights[i-1]:density})
  $('#defaults').onclick=()=>{weights=screws.map(s=>s[3]);density=1.06;save('density',density);save('weights',weights);specs()}

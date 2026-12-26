@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),T=THREE,V=T.Vector3,canvas=$('#view'),scene=new T.Scene(),camera=new T.PerspectiveCamera(29,1,1,2000)
 const meshes=[],parts=[],base=[.88,.24,1,0,0,0],coord=([x,y,z])=>new V(x,z-391,135-y),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
-let renderer,aim=base.slice(),cam=base.slice(),mode=0,spread=0,flying=0,focusIDs=null,selected=null,swap=false,needs=true,comPoint=null,solo=false
+let renderer,aim=base.slice(),cam=base.slice(),mode=0,spread=0,flying=0,focusIDs=null,selected=null,accentColor='#46637c',needs=true,comPoint=null,solo=false
 const vert=`attribute float ao;
 varying vec3 n,eye,p;
 varying float shade;
@@ -31,7 +31,7 @@ if(ghost>.5){gl_FragColor=vec4(.52,.75,.94,.045+.22*f);}else gl_FragColor=vec4(c
 }`
 function paint(m){
 const i=m.ref.id,printed=[0,1,21,22,23,41,72,74,75].includes(i)
-let col=printed?([22,23,72,74,75].includes(i)!==swap?'#46637c':'#282a2c'):
+let col=printed?([22,23,72,74,75].includes(i)?accentColor:'#282a2c'):
 i>=77&&i<=97||[29,38,39,43].includes(i)?'#d19750':
 i>=99&&i<=128||[33,35,36].includes(i)?'#8b9395':
 [18,19,71].includes(i)?'#272b30':i>=131?'#24272a':
