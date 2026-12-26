@@ -6,7 +6,7 @@ KOXY is a compact direct-drive toolhead for Voron and other CoreXY printers with
 
 Choose **MGN9H or MGN12H**, **5015 or CPAP** part cooling and **K2 Unicorn or Goliath AIR**. The overview download builds a ZIP of the selected print parts. The Goliath variant uses a 3010 fan and a different duct. It omits the K2 Klicky mount. CPAP uses a printed mount, tube and bracket. Supply the blower and hose separately.
 
-The assembly guide, hardware list, mass calculation and airflow illustration cover the K2 / MGN9H / 5015 reference build. Other combinations are previews. Check mounting holes, belt alignment and travel before printing. The Goliath AIR mockup shows possible interference near the fan shroud. Check clearance against your heater and wiring.
+All eight configurations have an assembly sequence, BOM, STL kit, airflow illustration and estimated mass balance. The Design chapters retain the K2 reference. Goliath uses Cartographer V3. Belt samples are visual only. Rail and raceway offsets use the KOXY CAD profiles. The models are fit previews. Check mounting holes, belt alignment and travel before printing. The Goliath AIR mockup shows possible interference near the fan shroud. Check clearance against your heater and wiring.
 
 ## Design credits
 

@@ -210,3 +210,9 @@ button.stat{justify-content:flex-start}
  body:not(.detail,.full) #stage{height:clamp(320px,43svh,465px)}
 }
 
+
+#actions .playFiles{border-left:1px solid var(--line);display:flex;justify-content:center;align-items:center}
+.datum{border-left:2px solid var(--a);padding:6px 12px;margin:14px 0;font-size:.91rem;font-variant-numeric:tabular-nums;line-height:1.7}
+#balance .line button{text-align:left;overflow-wrap:anywhere}
+#balance .line strong{white-space:nowrap}
+@media(max-width:430px){#actions svg{display:none}#actions>*{font-size:.78rem}}

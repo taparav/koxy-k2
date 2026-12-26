@@ -26,6 +26,10 @@ function design(){
  ['Обдув','Обдув у сопла','От задней турбины 5015 воздух идёт по каналу, который разделяется у хотэнда. Два выхода направлены навстречу друг другу и подают воздух к свежей линии пластика под кончиком сопла.','Боковой вентилятор 2510 отдельно охлаждает радиатор. При сборке проверьте зазоры с обеих сторон силиконового чехла. Нижние кромки обоих выходов должны быть выше кончика сопла.']
  ]
  const items=ru?rus:en, t=items[topic]
+ if(topic===4&&custom()){
+ t[2]=(cpap()?tr('The CPAP hose feeds the rear tube.','Воздух от CPAP поступает в заднюю трубу.'):tr('The 5015 blower feeds the rear tube.','Турбина 5015 подаёт воздух в заднюю трубу.'))+tr(' The lower duct splits the flow into two streams aimed just below the nozzle.',' Нижний канал делит поток на две струи, направленные под кончик сопла.')
+ t[3]=(goliath()?'3010':'2510')+tr(' cools the heatsink independently. Check that both outlets clear the heater.',' отдельно охлаждает радиатор. Проверьте зазор между обоими выходами и нагревателем.')
+ }
  $('#info').innerHTML=`<div class="eyebrow">${tr('Toolhead design','Конструкция головы')}</div>
  <div class="topics">${items.map((v,k)=>`<a href="#${topics[k]}" ${k===topic?'aria-current="page"':''}>${v[0]}</a>`).join('')}</div>
  <h2>${t[1]}</h2>
@@ -52,7 +56,7 @@ function designView(){
  if(topic===1){inspect(null);pose([1.29,.17,1,0,0,0]);setMode(2)}
  if(topic===2){inspect([0,74,75,22,71,...seq(81,97),...seq(131,134)],-.79,.36)}
  if(topic===3)inspect(hot,-.72,-.19)
- if(topic===4){inspect([23,...hot,77,78,79,80]);pose([.22,-.6,4.45,.1,-62.5,27.35])}
+ if(topic===4){inspect(goliath()?[146,148,77,78,201,202]:[23,...hot,77,78,79,80]);pose([.22,-.6,4.45,.1,-62.5,27.35])}
 }
 
 // Illustrative paths from the open slots in the CAD section, not a CFD solution.
@@ -80,6 +84,9 @@ for(const side of [-1,1]){
 }
 let lastJet=0
 function airFrame(now){
+ // Scale around the K2 tip and translate to the AIR tip.
+ jets.scale.y=goliath()?.7:1
+ jets.position.y=goliath()?3.05+(325-391)*(1-jets.scale.y):0
  const on=page===5&&topic===4&&mode!==1&&!solo&&spread<.06
  if(jets.visible!==on){jets.visible=on;needs=true}
  if(on&&airPlaying&&now-lastJet>=30){flowTime.value+=Math.min(.08,(now-lastJet)/1000);lastJet=now;needs=true}

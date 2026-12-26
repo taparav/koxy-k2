@@ -31,17 +31,18 @@ if(ghost>.5){gl_FragColor=vec4(.52,.75,.94,.045+.22*f);}else gl_FragColor=vec4(c
 }`
 function paint(m){
 const i=m.ref.id,printed=[0,1,21,22,23,41,72,74,75,140,141,142,143,144,145,146,149].includes(i)
-let col=i===148?'#a4a8ab':i===147?'#292d32':printed?([22,23,72,74,75,141,143,145,146,149].includes(i)?accentColor:'#282a2c'):
+let col=i>=150?(i<=159?'#285f57':i>=201&&i<=215?'#c1954e':'#888e95'):i===148?'#a4a8ab':i===147?'#292d32':printed?([22,23,72,74,75,141,143,145,146,149].includes(i)?accentColor:'#282a2c'):
 i>=77&&i<=97||[29,38,39,43].includes(i)?'#d19750':
 i>=99&&i<=128||[33,35,36].includes(i)?'#8b9395':
 [18,19,71].includes(i)?'#272b30':i>=131?'#24272a':
 [13,50].includes(i)?'#27292f':i===30?'#1c4e40':[4,5].includes(i)?'#ca884d':i===11?'#b6bfc4':'#879094'
-const metal=printed||[13,18,19,50,71,30].includes(i)||(i>=131&&i!==148)?0:.83
+const metal=printed||[13,18,19,50,71,30].includes(i)||(i>=131&&i<148||i===149||i>=155&&i<=159)?0:.83
 const u=m.material.uniforms;u.albedo.value.set(col);u.metal.value=metal;u.grain.value=printed?1:.26
 }
 function delta(i,c){
 const s=Math.sign(c[0]),x=s*52
-if(i>=140)return [[0,0,0],[0,38,-32],[0,-30,-56],[0,56,-65],[-6,16,58],[0,-12,80],[0,-55,0],[0,0,112],[0,-34,51],[52,0,21]][i-140]
+if(i>=150)return i<=159?[0,-37,0]:i<=192?[0,47,21]:i===224||i===225?[0,-57,0]:i>=250?[72,0,36]:i===235||i===241||i===209||i===210?[0,30,-65]:[0,0,137]
+  if(i>=140)return [[0,0,0],[0,38,-32],[0,-30,-56],[0,56,-65],[-6,16,58],[0,-12,80],[0,-55,0],[0,0,112],[0,-34,51],[52,0,21]][i-140]
 if(i===0)return [0,0,0]
 if(i===1)return [-6,16,58]
 if(i<17)return [0,-34,51]
@@ -66,7 +67,7 @@ if(i>=131)return [s*32,0,-13]
 return [s*10,24,80]
 }
 async function load(){
-const blob=window.assemblyData?new Blob([Uint8Array.from(atob(window.assemblyData),s=>s.charCodeAt(0))]):await(await fetch('assembly.bin?v=variants1')).blob()
+const blob=window.assemblyData?new Blob([Uint8Array.from(atob(window.assemblyData),s=>s.charCodeAt(0))]):await(await fetch('assembly.bin?v=kits2')).blob()
 const buf=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 let offset=new Uint8Array(buf).indexOf(10)+1
 const meta=JSON.parse(new TextDecoder().decode(buf.slice(0,offset)))
@@ -104,21 +105,21 @@ function inspect(ids,a,b,margin=1){stop();clearPick();focusIDs=ids;setMode(0);po
 function separation(m){
  const id=m.ref.id
  if(!focusIDs)return m.delta
- if(page===1&&step===0)return id===0?new V():id===89?new V(0,-12,0):new V(0,0,-15)
+ if(page===1&&step===0)return [0,140].includes(id)?new V():id===89?new V(0,-12,0):new V(0,0,-15)
  if(page===1&&step===1){
-   if([22,23].includes(id))return new V()
+   if([22,23,141,144,145,146].includes(id))return new V()
    if(id<79)return new V(0,8,-14)
    if(id<=80)return new V(0,-14,0)
    return new V(0,0,id<=95?-15:15)
  }
  // Keep the assembled drive together when separating it from the motor and plate.
- if(page===1&&step===6&&extruderAssembly.includes(id))return new V(...delta(1,m.ref.c))
+ if(page===1&&step===6&&(extruderAssembly.includes(id)||id===144))return new V(...delta(1,m.ref.c))
  if(page===1&&step===11){
-  if(id===41)return new V()
+  if(id===146)return new V();if(id===224||id===225)return new V(0,-30,0);if(id===41)return new V()
   return new V(0,[29,38,39].includes(id)?-6:[33,35,36].includes(id)?-26:[31,32,34].includes(id)?-18:-12,0)
  }
  if((page===1&&step===5)||(page===5&&topic===0&&id>=43)){
-  if(id===1)return new V()
+  if(id===1||id===144)return new V()
   if(id===72)return new V(17,0,9)
   if(id<46)return new V(28,0,9)
   if([50,51,52,69].includes(id))return new V(-17,0,0)
