@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s),T=THREE,V=T.Vector3,canvas=$('#view'),scene=new T.Scene(),camera=new T.PerspectiveCamera(29,1,1,2000)
-const meshes=[],parts=[],base=[.88,.24,1,0,0,0],coord=([x,y,z])=>new V(x,z-391,135-y),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+const inventory=[],meshes=[],parts=[],base=[.88,.24,1,0,0,0],coord=([x,y,z])=>new V(x,z-391,135-y),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let renderer,aim=base.slice(),cam=base.slice(),mode=0,spread=0,flying=0,focusIDs=null,selected=null,accentColor='#46637c',needs=true,comPoint=null,solo=false
 const vert=`attribute float ao;
 varying vec3 n,eye,p;
@@ -30,17 +30,18 @@ col=pow(max(col,vec3(.0001)),vec3(.4545));
 if(ghost>.5){gl_FragColor=vec4(.52,.75,.94,.045+.22*f);}else gl_FragColor=vec4(col,1.);
 }`
 function paint(m){
-const i=m.ref.id,printed=[0,1,21,22,23,41,72,74,75].includes(i)
-let col=printed?([22,23,72,74,75].includes(i)?accentColor:'#282a2c'):
+const i=m.ref.id,printed=[0,1,21,22,23,41,72,74,75,140,141,142,143,144,145,146,149].includes(i)
+let col=i===148?'#a4a8ab':i===147?'#292d32':printed?([22,23,72,74,75,141,143,145,146,149].includes(i)?accentColor:'#282a2c'):
 i>=77&&i<=97||[29,38,39,43].includes(i)?'#d19750':
 i>=99&&i<=128||[33,35,36].includes(i)?'#8b9395':
 [18,19,71].includes(i)?'#272b30':i>=131?'#24272a':
 [13,50].includes(i)?'#27292f':i===30?'#1c4e40':[4,5].includes(i)?'#ca884d':i===11?'#b6bfc4':'#879094'
-const metal=printed||[13,18,19,50,71,30].includes(i)||i>=131?0:.83
+const metal=printed||[13,18,19,50,71,30].includes(i)||(i>=131&&i!==148)?0:.83
 const u=m.material.uniforms;u.albedo.value.set(col);u.metal.value=metal;u.grain.value=printed?1:.26
 }
 function delta(i,c){
 const s=Math.sign(c[0]),x=s*52
+if(i>=140)return [[0,0,0],[0,38,-32],[0,-30,-56],[0,56,-65],[-6,16,58],[0,-12,80],[0,-55,0],[0,0,112],[0,-34,51],[52,0,21]][i-140]
 if(i===0)return [0,0,0]
 if(i===1)return [-6,16,58]
 if(i<17)return [0,-34,51]
@@ -65,14 +66,14 @@ if(i>=131)return [s*32,0,-13]
 return [s*10,24,80]
 }
 async function load(){
-const blob=window.assemblyData?new Blob([Uint8Array.from(atob(window.assemblyData),s=>s.charCodeAt(0))]):await(await fetch('assembly.bin')).blob()
+const blob=window.assemblyData?new Blob([Uint8Array.from(atob(window.assemblyData),s=>s.charCodeAt(0))]):await(await fetch('assembly.bin?v=variants1')).blob()
 const buf=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 let offset=new Uint8Array(buf).indexOf(10)+1
 const meta=JSON.parse(new TextDecoder().decode(buf.slice(0,offset)))
 function take(type,n){let a=new type(buf.slice(offset,offset+=n*type.BYTES_PER_ELEMENT));return a}
 for(const [id,name,n,f,mass,c,vol] of meta){
  const pos=Float32Array.from(take(Int16Array,3*n),v=>v/400),norm=take(Int8Array,n*4),idx=take(Uint16Array,f)
- const ref={id,name,c,vol,mass};parts.push(ref)
+ const ref={id,name,c,vol,mass};
  const g=new T.BufferGeometry(),no=new Float32Array(n*3),ao=new Float32Array(n)
  for(let j=0;j<n;j++){for(let k=0;k<3;k++)no[j*3+k]=norm[j*4+k]/126;ao[j]=norm[j*4+3]/126}
  for(const [key,a,l] of [['position',pos,3],['normal',no,3],['ao',ao,1]])g.setAttribute(key,new T.BufferAttribute(a,l))
@@ -80,7 +81,7 @@ for(const [id,name,n,f,mass,c,vol] of meta){
  const uniforms={albedo:{value:new T.Color()}}
  for(const k of ['metal','grain','ghost','highlight','opened'])uniforms[k]={value:0}
  const m=new T.Mesh(g,new T.ShaderMaterial({vertexShader:vert,fragmentShader:frag,uniforms,side:T.DoubleSide}))
- m.ref=ref;m.delta=new V(...delta(id,c));paint(m);scene.add(m);meshes.push(m)
+ m.ref=ref;m.delta=new V(...delta(id,c));paint(m);scene.add(m);inventory.push(m)
 }
 try{renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(2,devicePixelRatio*1.25));$('#notice').textContent='';resize();requestAnimationFrame(tick)}
 catch(e){$('#notice').textContent=tr('Enable WebGL 2 to view the model','Для просмотра включите WebGL 2');console.error(e)}
@@ -161,7 +162,7 @@ function tick(now){
  camera.up.set(0,Math.cos(b)<0?-1:1,0);camera.lookAt(target)
  camera.setViewOffset(w,h, w*(document.body.classList.contains('full')||w<560?0:.02),h*(w<560?.083:.05),w,h)
  for(const m of meshes){
-  let id=m.ref.id,chosen=id===selected,ghost=mode===2&&(selected!==null?!chosen:[0,1,13,18,19,21,22,23,41,72,74,75].includes(id))
+  let id=m.ref.id,chosen=id===selected,ghost=mode===2&&(selected!==null?!chosen:[0,1,13,18,19,21,22,23,41,72,74,75,140,141,142,143,144,145,146,147,149].includes(id))
   m.visible=(!focusIDs||focusIDs.includes(id))&&(!solo||chosen)
   m.position.copy(m.shift||m.delta).multiplyScalar(spread)
   const mat=m.material

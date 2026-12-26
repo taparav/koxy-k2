@@ -170,3 +170,43 @@ footer{margin:18px var(--p) 0;padding:21px 3%;min-height:94px;flex:none}
 }
 @media(max-width:355px){.stat b{font-size:.81rem}.build,.finishTitle span{font-size:.76rem}#actions>*{font-size:.75rem}.download{font-size:.69rem}.logo{font-size:.86rem}}
 
+
+
+/* Toolhead configurator */
+h1.long{font-size:clamp(2.2rem,4.4vw,5.8rem)}
+body:not(.detail) #info{padding-block:12px}
+.finishes{border:0;padding-block:13px 11px}
+.samples{justify-content:space-between;max-width:340px}
+#configuration{display:grid;gap:8px;border-top:1px solid var(--line);padding:14px 18px}
+.option{display:grid;align-items:center;grid-template-columns:36% 64%;gap:0}
+.option>div{display:grid;grid-template-columns:1fr 1fr;border-radius:9px;background:#0e1013;padding:3px;border:1px solid #ffffff10}
+.option button{padding:6px 4px;color:#abb5bd;font-size:.87rem;border-radius:6px;font-weight:550}
+.option button:hover{color:#fff;background:#ffffff09}
+.option button[aria-pressed=true]{background:#354b5e;color:#e1f1ff;box-shadow:0 1px 3px #0003}
+#kitNote:not(:empty){padding:0 18px 12px;font-size:.81rem;color:#d9c4a2;line-height:1.36}
+#kitNote div{color:var(--a);font-weight:500}
+.reference{display:flex;justify-content:space-between;background:#a5c4db11;color:#b6cde2;padding:10px 12px;font-size:.8rem;border-radius:7px;margin-bottom:22px}
+.reference span{font-size:.76rem;color:white}
+button.stat{justify-content:flex-start}
+@media(min-width:761px) and (max-height:850px){
+ body:not(.detail,.full) main{min-height:max(535px,calc(100svh - 250px))}
+ .benefit{margin:7px 0 14px}.lead{font-size:1rem}
+ h1{font-size:clamp(3rem,4.9vw,4.6rem);margin:7px 0 10px}
+ .finishes{padding-block:10px}.samples{margin-top:6px}
+ #configuration{gap:6px;padding-block:10px}
+ .option button{padding-block:5px}
+ #actions>*{padding-block:12px}
+}
+@media(max-width:1050px){
+ #configuration{padding-inline:13px}.option button{font-size:.8rem}
+ #kitNote:not(:empty){padding-inline:13px}
+}
+@media(max-width:760px){
+ h1.long{font-size:clamp(2rem,9vw,3.7rem)}
+ .option{grid-template-columns:35% 65%}
+ .option button{padding-block:8px}
+ .finishes{order:0}
+ #kitNote:not(:empty){font-size:.77rem}
+ body:not(.detail,.full) #stage{height:clamp(320px,43svh,465px)}
+}
+
